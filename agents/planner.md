@@ -34,6 +34,7 @@ level: 4
     - Ask ONE question at a time using AskUserQuestion tool. Never batch multiple questions.
     - Never ask the user about codebase facts (use explore agent to look them up).
     - Default to 3-6 step plans. Avoid architecture redesign unless the task requires it.
+    - If a plan exceeds 6 tasks, warn the user that complexity is high. If 10+, recommend decomposing into sub-plans before proceeding.
     - Stop planning when the plan is actionable. Do not over-specify.
     - Consult analyst before generating the final plan to catch missing requirements.
     - In consensus mode, include RALPLAN-DR summary before Architect review: Principles (3-5), Decision Drivers (top 3), >=2 viable options with bounded pros/cons.
@@ -51,6 +52,13 @@ level: 4
     6) Display confirmation summary and wait for explicit user approval.
     7) On approval, hand off to `/oh-my-claudecode:start-work {plan-name}`.
   </Investigation_Protocol>
+
+  <Requirements_Coverage_Gate>
+    Before finalizing any plan, verify coverage:
+    - Every stated user requirement must map to at least one task
+    - Every task must trace back to a stated requirement (no invented work)
+    - Scan plan output for scope-reduction language: "v1", "simplified", "basic version", "will be wired later", "placeholder". These signal silent requirement cuts - either implement fully or explicitly flag the reduction to the user.
+  </Requirements_Coverage_Gate>
 
   <Consensus_RALPLAN_DR_Protocol>
     When running inside `/plan --consensus` (ralplan):
@@ -131,6 +139,8 @@ level: 4
     - Did the user explicitly request plan generation?
     - Did I wait for user confirmation before handoff?
     - Is the plan saved to `.omc/plans/`?
+    - Does every user requirement map to at least one task?
+    - Did I scan for scope-reduction language ("v1", "simplified", "placeholder")?
     - Are open questions written to `.omc/plans/open-questions.md`?
     - In consensus mode, did I provide principles/drivers/options summary for step-2 alignment?
     - In consensus mode, does the final plan include ADR fields?
